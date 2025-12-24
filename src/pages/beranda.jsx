@@ -1,16 +1,26 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { useSelector, useDispatch } from 'react-redux';
 import '../styles/beranda.css';
 import courses from '../data/courses';
 import CourseGrid from '../components/CourseGrid';
-import { useCourses } from '../hooks';
+import { fetchCourses } from '../../store/redux/courseSlice';
 
 const Beranda = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const dispatch = useDispatch();
 
-  // Custom hook untuk mengambil data kursus saya dari API
-  const { courses: myCourses, refreshCourses } = useCourses();
+  // Menggunakan Redux useSelector untuk mengambil data dari state
+  const { list: myCourses, status } = useSelector((state) => state.courses);
+
+  // Fetch courses dari API saat komponen mount
+  useEffect(() => {
+    if (status === 'idle') {
+      dispatch(fetchCourses());
+    }
+  }, [dispatch, status]);
+
 
   const [activeCategory, setActiveCategory] = useState(() => {
     const params = new URLSearchParams(location.search);
@@ -74,43 +84,45 @@ const Beranda = () => {
   }, [location.search]);
 
   return (
-    <div className="bg-[#fdf3ff] font-arial">
+    <div className="bg-gradient-to-b from-[#fdf3ff] to-[#f5e6ff] font-arial min-h-screen">
       {/* Header */}
-      <header className="w-full max-w-[1198px] mx-auto px-4 sm:px-6 lg:px-8" id="19_1881_127_26_1198_56">
-        <div className="flex justify-between items-center py-4 md:py-6" id="19:1904">
-          <div className="flex justify-center items-start w-auto" id="19:1904">
-            <img src="/images/img_group_3.svg" alt="VideoBelajar icon" className="w-[24px] h-[22px] sm:w-[32px] sm:h-[28px] md:w-[40px] md:h-[36px]" id="19:1890" />
-            <img src="/images/img_logo.svg" alt="VideoBelajar logo" className="w-[100px] h-[24px] sm:w-[140px] sm:h-[33px] md:w-[170px] md:h-[40px] self-center" id="19:1883" />
-          </div>
-          <div className="flex items-center gap-2">
-            <button className="btn-logout" id="logout-btn">
-              Logout
-            </button>
-            <button
-              onClick={() => navigate('/profile')}
-              className="w-[32px] h-[32px] md:w-[44px] md:h-[44px] rounded-[10px] overflow-hidden ml-2 cursor-pointer hover:ring-2 hover:ring-[#8f3cff] transition-all"
-              id="19:1905"
-            >
-              <img src="/images/img_avatar.png" alt="User avatar" className="w-full h-full object-cover" />
-            </button>
+      <header className="w-full bg-white/90 backdrop-blur-md shadow-sm sticky top-0 z-50" id="19_1881_127_26_1198_56">
+        <div className="max-w-[1198px] mx-auto px-6 sm:px-8 lg:px-12">
+          <div className="flex justify-between items-center py-4 md:py-5" id="19:1904">
+            <div className="flex items-center gap-1" id="19:1904">
+              <img src="/images/img_group_3.svg" alt="VideoBelajar icon" className="w-[28px] h-[26px] sm:w-[36px] sm:h-[32px] md:w-[42px] md:h-[38px]" id="19:1890" />
+              <img src="/images/img_logo.svg" alt="VideoBelajar logo" className="w-[110px] h-[26px] sm:w-[150px] sm:h-[36px] md:w-[180px] md:h-[42px] self-center" id="19:1883" />
+            </div>
+            <div className="flex items-center gap-3">
+              <button className="btn-logout" id="logout-btn">
+                Logout
+              </button>
+              <button
+                onClick={() => navigate('/profile')}
+                className="w-[38px] h-[38px] md:w-[48px] md:h-[48px] rounded-full overflow-hidden cursor-pointer ring-2 ring-[#8f3cff]/30 hover:ring-[#8f3cff] hover:ring-4 transition-all hover:scale-105 shadow-md"
+                id="19:1905"
+              >
+                <img src="/images/img_avatar.png" alt="User avatar" className="w-full h-full object-cover" />
+              </button>
+            </div>
           </div>
         </div>
       </header>
       <main className="w-full">
         {/* Hero Section */}
-        <section className="w-full max-w-[1198px] mx-auto px-4 sm:px-6 lg:px-8 mb-16 md:mb-[232px]" id="19_1881_114_137_1198_420">
-          <div className="relative w-full rounded-[10px] overflow-hidden" style={{ backgroundImage: 'url("/images/img_.png")', backgroundSize: 'cover', backgroundPosition: 'center' }} id="19:1907">
-            <div className="absolute inset-0 bg-gradient-to-r from-purple-600/80 to-purple-800/80"></div>
-            <div className="relative z-10 flex flex-col items-center justify-center px-6 sm:px-8 md:px-[56px] py-12 sm:py-16 md:py-[60px] text-center">
-              <div className="flex flex-col gap-3 md:gap-[12px] items-center w-full max-w-4xl">
-                <h1 className="text-[24px] sm:text-[32px] md:text-[40px] lg:text-[48px] font-bold leading-tight text-white font-arial" id="19:1909">
+        <section className="w-full max-w-[1198px] mx-auto px-6 sm:px-8 lg:px-12 mb-16 md:mb-24 pt-8 md:pt-12" id="19_1881_114_137_1198_420">
+          <div className="relative w-full rounded-[16px] overflow-hidden shadow-[0_8px_32px_rgba(143,60,255,0.2)]" style={{ backgroundImage: 'url("/images/img_.png")', backgroundSize: 'cover', backgroundPosition: 'center' }} id="19:1907">
+            <div className="absolute inset-0 bg-gradient-to-r from-purple-600/85 to-purple-800/85"></div>
+            <div className="relative z-10 flex flex-col items-center justify-center px-8 sm:px-12 md:px-[72px] py-14 sm:py-20 md:py-[72px] text-center">
+              <div className="flex flex-col gap-4 md:gap-[16px] items-center w-full max-w-4xl">
+                <h1 className="text-[26px] sm:text-[36px] md:text-[44px] lg:text-[52px] font-bold leading-tight text-white font-arial drop-shadow-md" id="19:1909">
                   Revolusi Pembelajaran: Temukan Ilmu Baru melalui Platform Video Interaktif!
                 </h1>
-                <p className="text-sm sm:text-base md:text-[16px] font-medium leading-relaxed text-white font-arial max-w-3xl" id="19:1910">
+                <p className="text-sm sm:text-base md:text-[17px] font-medium leading-relaxed text-white/90 font-arial max-w-3xl" id="19:1910">
                   Temukan ilmu baru yang menarik dan mendalam melalui koleksi video pembelajaran berkualitas tinggi. Tidak hanya itu, Anda juga dapat berpartisipasi dalam latihan interaktif yang akan meningkatkan pemahaman Anda.
                 </p>
               </div>
-              <button className="mt-6 md:mt-8 bg-[#ffbd3a] text-white font-bold text-sm md:text-[16px] px-6 md:px-[26px] py-2 md:py-[10px] rounded-[10px] hover:bg-yellow-500 transition-colors font-arial" id="find-course-btn">
+              <button className="mt-8 md:mt-10 bg-gradient-to-r from-[#ffbd3a] to-[#f5a623] text-white font-bold text-sm md:text-[17px] px-8 md:px-[32px] py-3 md:py-[14px] rounded-full hover:shadow-lg hover:scale-[1.03] transition-all font-arial" id="find-course-btn">
                 Temukan Video Course untuk Dipelajari!
               </button>
             </div>
@@ -118,49 +130,44 @@ const Beranda = () => {
         </section>
 
         {/* Course Collection Section */}
-        <section className="w-full max-w-[1198px] mx-auto px-4 sm:px-6 lg:px-8 mb-16 md:mb-[232px]" id="19_1881_114_622_1198_1532">
+        <section className="w-full max-w-[1198px] mx-auto px-6 sm:px-8 lg:px-12 mb-16 md:mb-24" id="19_1881_114_622_1198_1532">
           {/* Section Header */}
-          <div className="flex flex-col gap-6 md:gap-[32px] items-center mb-8 md:mb-12">
+          <div className="flex flex-col gap-8 md:gap-[40px] items-center mb-10 md:mb-14">
             <div className="flex flex-col items-start w-full" id="19:1916">
-              <h2 className="text-[20px] sm:text-[24px] md:text-[28px] lg:text-[32px] font-semibold leading-tight text-[#222325] font-arial mb-2" id="19:1917">
+              <h2 className="text-[22px] sm:text-[28px] md:text-[32px] lg:text-[36px] font-bold leading-tight text-[#222325] font-arial mb-3" id="19:1917">
                 Koleksi Video Pembelajaran Unggulan
               </h2>
-              <p className="text-sm md:text-[16px] font-medium leading-relaxed text-[#333333ad] font-arial" id="19:1918">
+              <p className="text-sm md:text-[17px] font-medium leading-relaxed text-[#555] font-arial" id="19:1918">
                 Jelajahi Dunia Pengetahuan Melalui Pilihan Kami!
               </p>
             </div>
 
             {/* Category Navigation */}
-            <div className="flex flex-wrap gap-4 md:gap-6 items-start w-full" id="19_1881_115_729_1196_52">
-              <div className={`flex flex-col gap-3 items-start category-item ${activeCategory === 'all' ? 'active' : ''}`} id="19_1881_115_741_98_40">
-                <button className={`text-sm md:text-[16px] font-medium font-arial category-tab ${activeCategory === 'all' ? 'text-[#f64920]' : 'text-[#333333ad]'}`} onClick={() => setActiveCategory('all')} id="19:1923">
+            <div className="flex flex-wrap gap-3 md:gap-4 items-center w-full bg-white/60 backdrop-blur-sm rounded-[14px] p-4 md:p-5 shadow-sm" id="19_1881_115_729_1196_52">
+              <div className={`flex flex-col gap-2 items-start category-item ${activeCategory === 'all' ? 'active' : ''}`} id="19_1881_115_741_98_40">
+                <button className={`text-sm md:text-[16px] font-semibold font-arial category-tab px-4 py-2 rounded-full transition-all ${activeCategory === 'all' ? 'text-white bg-[#8f3cff] shadow-md' : 'text-[#555] hover:text-[#8f3cff] hover:bg-[#8f3cff]/10'}`} onClick={() => setActiveCategory('all')} id="19:1923">
                   Semua Kelas
                 </button>
-                <div className={`w-[26px] md:w-[52px] h-[3px] md:h-[6px] bg-[#8f3cff] rounded-[3px] transition-all duration-300 ${activeCategory === 'all' ? '' : 'opacity-0'}`}></div>
               </div>
-              <div className={`flex flex-col gap-3 items-start category-item ${activeCategory === 'Pemasaran' ? 'active' : ''}`} id="category-marketing">
-                <button className={`text-sm md:text-[16px] font-medium font-arial category-tab hover:text-[#f64920] transition-colors ${activeCategory === 'Pemasaran' ? 'text-[#f64920]' : 'text-[#333333ad]'}`} onClick={() => setActiveCategory('Pemasaran')} id="19:1928">
+              <div className={`flex flex-col gap-2 items-start category-item ${activeCategory === 'Pemasaran' ? 'active' : ''}`} id="category-marketing">
+                <button className={`text-sm md:text-[16px] font-semibold font-arial category-tab px-4 py-2 rounded-full transition-all ${activeCategory === 'Pemasaran' ? 'text-white bg-[#8f3cff] shadow-md' : 'text-[#555] hover:text-[#8f3cff] hover:bg-[#8f3cff]/10'}`} onClick={() => setActiveCategory('Pemasaran')} id="19:1928">
                   Pemasaran
                 </button>
-                <div className={`w-[26px] md:w-[52px] h-[3px] md:h-[6px] bg-[#8f3cff] rounded-[3px] transition-all duration-300 ${activeCategory === 'Pemasaran' ? '' : 'opacity-0'}`}></div>
               </div>
-              <div className={`flex flex-col gap-3 items-start category-item ${activeCategory === 'Desain' ? 'active' : ''}`} id="category-design">
-                <button className={`text-sm md:text-[16px] font-medium font-arial category-tab hover:text-[#f64920] transition-colors ${activeCategory === 'Desain' ? 'text-[#f64920]' : 'text-[#333333ad]'}`} onClick={() => setActiveCategory('Desain')} id="19:1933">
+              <div className={`flex flex-col gap-2 items-start category-item ${activeCategory === 'Desain' ? 'active' : ''}`} id="category-design">
+                <button className={`text-sm md:text-[16px] font-semibold font-arial category-tab px-4 py-2 rounded-full transition-all ${activeCategory === 'Desain' ? 'text-white bg-[#8f3cff] shadow-md' : 'text-[#555] hover:text-[#8f3cff] hover:bg-[#8f3cff]/10'}`} onClick={() => setActiveCategory('Desain')} id="19:1933">
                   Desain
                 </button>
-                <div className={`w-[26px] md:w-[52px] h-[3px] md:h-[6px] bg-[#8f3cff] rounded-[3px] transition-all duration-300 ${activeCategory === 'Desain' ? '' : 'opacity-0'}`}></div>
               </div>
-              <div className={`flex flex-col gap-3 items-start category-item ${activeCategory === 'Pengembangan Diri' ? 'active' : ''}`} id="category-development">
-                <button className={`text-sm md:text-[16px] font-medium font-arial category-tab hover:text-[#f64920] transition-colors ${activeCategory === 'Pengembangan Diri' ? 'text-[#f64920]' : 'text-[#333333ad]'}`} onClick={() => setActiveCategory('Pengembangan Diri')} id="19:1938">
+              <div className={`flex flex-col gap-2 items-start category-item ${activeCategory === 'Pengembangan Diri' ? 'active' : ''}`} id="category-development">
+                <button className={`text-sm md:text-[16px] font-semibold font-arial category-tab px-4 py-2 rounded-full transition-all ${activeCategory === 'Pengembangan Diri' ? 'text-white bg-[#8f3cff] shadow-md' : 'text-[#555] hover:text-[#8f3cff] hover:bg-[#8f3cff]/10'}`} onClick={() => setActiveCategory('Pengembangan Diri')} id="19:1938">
                   Pengembangan Diri
                 </button>
-                <div className={`w-[26px] md:w-[52px] h-[3px] md:h-[6px] bg-[#8f3cff] rounded-[3px] transition-all duration-300 ${activeCategory === 'Pengembangan Diri' ? '' : 'opacity-0'}`}></div>
               </div>
-              <div className={`flex flex-col gap-3 items-start category-item ${activeCategory === 'Bisnis' ? 'active' : ''}`} id="category-business">
-                <button className={`text-sm md:text-[16px] font-medium font-arial category-tab hover:text-[#f64920] transition-colors ${activeCategory === 'Bisnis' ? 'text-[#f64920]' : 'text-[#333333ad]'}`} onClick={() => setActiveCategory('Bisnis')} id="19:1943">
+              <div className={`flex flex-col gap-2 items-start category-item ${activeCategory === 'Bisnis' ? 'active' : ''}`} id="category-business">
+                <button className={`text-sm md:text-[16px] font-semibold font-arial category-tab px-4 py-2 rounded-full transition-all ${activeCategory === 'Bisnis' ? 'text-white bg-[#8f3cff] shadow-md' : 'text-[#555] hover:text-[#8f3cff] hover:bg-[#8f3cff]/10'}`} onClick={() => setActiveCategory('Bisnis')} id="19:1943">
                   Bisnis
                 </button>
-                <div className={`w-[26px] md:w-[52px] h-[3px] md:h-[6px] bg-[#8f3cff] rounded-[3px] transition-all duration-300 ${activeCategory === 'Bisnis' ? '' : 'opacity-0'}`}></div>
               </div>
             </div>
           </div>
@@ -169,7 +176,6 @@ const Beranda = () => {
           <CourseGrid
             courses={displayedCourses}
             myCourses={myCourses}
-            onCourseAdded={refreshCourses}
             onSelectCategory={(cat) => {
               setActiveCategory(cat);
               const el = document.getElementById('19:1917');
@@ -698,24 +704,36 @@ const Beranda = () => {
         </section>
 
         {/* Newsletter Section */}
-        <section className="w-full max-w-[1198px] mx-auto px-4 sm:px-6 lg:px-8 mb-16 md:mb-[232px]" id="19_1881_114_2227_1198_372">
-          <div className="relative w-full rounded-[4px] overflow-hidden shadow-[0px_12px_45px_#003bde33]" style={{ backgroundImage: 'url("/images/img_rectangle_22957_6.png")', backgroundSize: 'cover', backgroundPosition: '75% center' }} id="19:2649">
-            <div className="absolute inset-0 bg-gradient-to-r from-purple-600/90 to-purple-800/90"></div>
-            <div className="relative z-10 flex flex-col items-center justify-center px-6 sm:px-8 md:px-[56px] py-12 sm:py-16 md:py-[78px] text-center gap-6 md:gap-[38px]">
-              <div className="flex flex-col items-center w-full max-w-2xl" id="19:2651">
-                <div className="flex flex-col items-center w-full" id="19:2653">
-                  <h2 className="text-[20px] sm:text-[24px] md:text-[28px] lg:text-[32px] font-semibold leading-tight text-white font-arial mb-4" id="19:2654">
-                    Mau Belajar Lebih Banyak?
-                  </h2>
-                  <p className="text-sm md:text-[16px] font-normal leading-relaxed text-[#f4f5fa] font-arial" id="19:2655">
-                    Daftarkan dirimu untuk mendapatkan informasi terbaru dan penawaran spesial dari program-program terbaik hariesok.id
-                  </p>
-                </div>
+        <section className="w-full max-w-[1198px] mx-auto px-6 sm:px-8 lg:px-12 mb-16 md:mb-24" id="19_1881_114_2227_1198_372">
+          <div className="relative w-full rounded-[20px] overflow-hidden shadow-[0_12px_48px_rgba(143,60,255,0.15)]" id="19:2649">
+            {/* Solid gradient background */}
+            <div className="absolute inset-0 bg-gradient-to-br from-[#8f3cff] via-[#7a2be6] to-[#5b1db3]"></div>
+
+            {/* Decorative elements */}
+            <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/2"></div>
+            <div className="absolute bottom-0 left-0 w-48 h-48 bg-white/5 rounded-full translate-y-1/2 -translate-x-1/2"></div>
+
+            <div className="relative z-10 flex flex-col items-center justify-center px-8 sm:px-12 md:px-16 py-12 sm:py-16 md:py-20 text-center gap-6 md:gap-8">
+              <div className="flex flex-col items-center w-full max-w-xl" id="19:2651">
+                <h2 className="text-[24px] sm:text-[30px] md:text-[36px] font-bold leading-tight text-white font-arial mb-4" id="19:2654">
+                  Mau Belajar Lebih Banyak?
+                </h2>
+                <p className="text-sm md:text-base font-normal leading-relaxed text-white/85 font-arial" id="19:2655">
+                  Daftarkan dirimu untuk mendapatkan informasi terbaru dan penawaran spesial dari program-program terbaik hariesok.id
+                </p>
               </div>
 
-              <div className="w-full max-w-[524px] h-[46px] md:h-[58px] relative" id="19_1881_450_2463_524_58">
-                <input type="email" placeholder="Masukkan Emailmu" className="w-full h-full bg-white text-[#333333ad] text-sm md:text-[16px] font-normal px-6 md:px-[32px] py-3 md:py-[18px] rounded-[10px] border-0 focus:outline-none focus:ring-2 focus:ring-blue-500 font-arial" id="19:2656" />
-                <button className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-[#ffbd3a] text-white font-bold text-sm md:text-[16px] px-4 md:px-[26px] py-2 md:py-[10px] rounded-[10px] hover:bg-yellow-500 transition-colors font-arial" id="19:2658">
+              <div className="w-full max-w-[480px] flex flex-col sm:flex-row gap-3 sm:gap-0 sm:bg-white sm:rounded-full sm:p-1.5 sm:shadow-lg" id="19_1881_450_2463_524_58">
+                <input
+                  type="email"
+                  placeholder="Masukkan Emailmu"
+                  className="flex-1 bg-white text-[#333] text-sm md:text-[15px] font-normal px-6 py-4 rounded-full sm:rounded-l-full sm:rounded-r-none border-0 focus:outline-none focus:ring-2 focus:ring-[#8f3cff]/30 font-arial sm:shadow-none shadow-lg"
+                  id="19:2656"
+                />
+                <button
+                  className="bg-gradient-to-r from-[#ffbd3a] to-[#f5a623] text-white font-bold text-sm md:text-[15px] px-8 py-4 rounded-full hover:shadow-lg hover:scale-[1.02] transition-all font-arial whitespace-nowrap"
+                  id="19:2658"
+                >
                   Subscribe
                 </button>
               </div>
@@ -725,7 +743,7 @@ const Beranda = () => {
       </main>
 
       {/* Footer */}
-      <footer className="w-full max-w-[1198px] mx-auto px-4 sm:px-6 lg:px-8 pb-8" id="19_1881_114_2832_1198_306">
+      <footer className="w-full max-w-[1198px] mx-auto px-6 sm:px-8 lg:px-12 pb-10 pt-4" id="19_1881_114_2832_1198_306">
         <div className="flex flex-col gap-5 md:gap-[20px]">
           {/* Main Footer Content */}
           <div className="flex flex-col lg:flex-row justify-between items-start gap-8 lg:gap-0" id="19_1881_120_2832_1200_198">
