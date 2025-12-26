@@ -35,10 +35,34 @@ function ErrorMessage({ message, onRetry }) {
 // Komponen Form Edit Profil
 function ProfileEditForm({ user, onSave, onCancel, loading }) {
     const [formData, setFormData] = useState(user);
+    const [previewImage, setPreviewImage] = useState(user.avatar);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
         setFormData(prev => ({ ...prev, [name]: value }));
+    };
+
+    const handleImageChange = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            // Validasi ukuran file (max 2MB)
+            if (file.size > 2 * 1024 * 1024) {
+                alert('Ukuran file maksimal 2MB');
+                return;
+            }
+            // Validasi tipe file
+            if (!file.type.startsWith('image/')) {
+                alert('File harus berupa gambar');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                setPreviewImage(reader.result);
+                setFormData(prev => ({ ...prev, avatar: reader.result }));
+            };
+            reader.readAsDataURL(file);
+        }
     };
 
     const handleSubmit = (e) => {
@@ -48,9 +72,33 @@ function ProfileEditForm({ user, onSave, onCancel, loading }) {
 
     return (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-[10px] p-6 w-full max-w-md">
-                <h2 className="text-xl font-bold text-[#222325] mb-4">Edit Profil</h2>
+            <div className="bg-white rounded-[16px] p-6 w-full max-w-md shadow-xl">
+                <h2 className="text-xl font-bold text-[#222325] mb-6">Edit Profil</h2>
                 <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+                    {/* Avatar Upload */}
+                    <div className="flex flex-col items-center mb-2">
+                        <div className="relative group">
+                            <img
+                                src={previewImage}
+                                alt="Preview Avatar"
+                                className="w-24 h-24 rounded-full object-cover border-4 border-[#8f3cff]/20"
+                            />
+                            <label className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-full opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
+                                <svg xmlns="http://www.w3.org/2000/svg" className="w-8 h-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                                <input
+                                    type="file"
+                                    accept="image/*"
+                                    onChange={handleImageChange}
+                                    className="hidden"
+                                />
+                            </label>
+                        </div>
+                        <p className="text-xs text-[#666] mt-2">Klik foto untuk mengubah</p>
+                    </div>
+
                     <div>
                         <label className="block text-sm font-medium text-[#333] mb-1">Nama Lengkap</label>
                         <input
@@ -60,7 +108,7 @@ function ProfileEditForm({ user, onSave, onCancel, loading }) {
                             onChange={handleChange}
                             required
                             disabled={loading}
-                            className="w-full px-4 py-2 border border-[#3a35411e] rounded-[8px] focus:outline-none focus:ring-2 focus:ring-[#8f3cff] disabled:bg-gray-100"
+                            className="w-full px-4 py-2.5 border border-[#e0e0e0] rounded-[10px] focus:outline-none focus:ring-2 focus:ring-[#8f3cff] focus:border-transparent disabled:bg-gray-100"
                         />
                     </div>
                     <div>
@@ -72,7 +120,7 @@ function ProfileEditForm({ user, onSave, onCancel, loading }) {
                             onChange={handleChange}
                             required
                             disabled={loading}
-                            className="w-full px-4 py-2 border border-[#3a35411e] rounded-[8px] focus:outline-none focus:ring-2 focus:ring-[#8f3cff] disabled:bg-gray-100"
+                            className="w-full px-4 py-2.5 border border-[#e0e0e0] rounded-[10px] focus:outline-none focus:ring-2 focus:ring-[#8f3cff] focus:border-transparent disabled:bg-gray-100"
                         />
                     </div>
                     <div>
@@ -83,7 +131,7 @@ function ProfileEditForm({ user, onSave, onCancel, loading }) {
                             value={formData.phone}
                             onChange={handleChange}
                             disabled={loading}
-                            className="w-full px-4 py-2 border border-[#3a35411e] rounded-[8px] focus:outline-none focus:ring-2 focus:ring-[#8f3cff] disabled:bg-gray-100"
+                            className="w-full px-4 py-2.5 border border-[#e0e0e0] rounded-[10px] focus:outline-none focus:ring-2 focus:ring-[#8f3cff] focus:border-transparent disabled:bg-gray-100"
                         />
                     </div>
                     <div className="flex gap-3 mt-4">
@@ -91,15 +139,15 @@ function ProfileEditForm({ user, onSave, onCancel, loading }) {
                             type="button"
                             onClick={onCancel}
                             disabled={loading}
-                            className="flex-1 px-4 py-2 border border-[#3a35411e] rounded-[8px] text-[#333] font-medium hover:bg-gray-100 transition-colors disabled:opacity-50"
+                            className="flex-1 px-4 py-2.5 border border-[#e0e0e0] rounded-[10px] text-[#333] font-semibold hover:bg-gray-100 transition-colors disabled:opacity-50"
                         >
                             Batal
                         </button>
                         <button
                             type="submit"
                             disabled={loading}
-                            style={{ backgroundColor: '#8f3cff', color: 'white' }}
-                            className="flex-1 px-4 py-2 rounded-[8px] font-medium hover:opacity-90 transition-colors disabled:opacity-50"
+                            className="flex-1 px-4 py-2.5 rounded-[10px] font-semibold hover:shadow-lg transition-all disabled:opacity-50"
+                            style={{ background: 'linear-gradient(to right, #8f3cff, #7a2be6)', color: 'white' }}
                         >
                             {loading ? 'Menyimpan...' : 'Simpan'}
                         </button>
@@ -197,8 +245,8 @@ function MyCourseForm({ course, onSave, onCancel, isEditing, availableCourses, l
                         <button
                             type="submit"
                             disabled={loading}
-                            style={{ backgroundColor: '#8f3cff', color: 'white' }}
-                            className="flex-1 px-4 py-2 rounded-[8px] font-medium hover:opacity-90 transition-colors disabled:opacity-50"
+                            className="flex-1 px-4 py-2.5 rounded-[10px] font-semibold hover:shadow-lg transition-all disabled:opacity-50"
+                            style={{ background: 'linear-gradient(to right, #8f3cff, #7a2be6)', color: 'white' }}
                         >
                             {loading ? 'Menyimpan...' : (isEditing ? 'Simpan' : 'Tambah')}
                         </button>
@@ -374,13 +422,20 @@ export default function UserProfile() {
                 <div className="bg-white rounded-[16px] shadow-[0_4px_24px_rgba(143,60,255,0.08)] border border-[#8f3cff]/10 p-6 md:p-10 mb-10">
                     <div className="flex flex-col md:flex-row items-center md:items-start gap-8 md:gap-10">
                         {/* Avatar */}
-                        <div className="relative group">
+                        <div className="relative group cursor-pointer" onClick={() => setShowEditProfile(true)}>
                             <div className="absolute inset-0 bg-gradient-to-br from-[#8f3cff] to-[#6c2bbd] rounded-full blur-md opacity-30 group-hover:opacity-50 transition-opacity"></div>
                             <img
                                 src={userData.avatar}
                                 alt="User Avatar"
                                 className="relative w-28 h-28 md:w-36 md:h-36 rounded-full object-cover border-4 border-white shadow-lg"
                             />
+                            {/* Camera overlay */}
+                            <div className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+                                <svg xmlns="http://www.w3.org/2000/svg" className="w-10 h-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                            </div>
                         </div>
 
                         {/* User Info */}
@@ -470,73 +525,67 @@ export default function UserProfile() {
                 {!coursesLoading && !coursesError && (
                     <>
                         {courses.length > 0 ? (
-                            <div className="grid gap-5">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                                 {courses.map(course => (
                                     <div
                                         key={course.id}
-                                        className="bg-white border border-[#e8e8e8] rounded-[14px] p-5 md:p-6 flex flex-col md:flex-row gap-5 md:gap-6 hover:shadow-[0_4px_20px_rgba(143,60,255,0.1)] transition-all hover:border-[#8f3cff]/20"
+                                        className="bg-white border border-[#e8e8e8] rounded-[14px] overflow-hidden flex flex-col hover:shadow-[0_8px_30px_rgba(143,60,255,0.15)] transition-all duration-300 hover:-translate-y-1 group"
                                     >
-                                        {/* Course Image */}
-                                        <div className="relative overflow-hidden rounded-[12px]">
+                                        {/* Image */}
+                                        <div className="relative h-48 overflow-hidden">
                                             <img
                                                 src={course.image || '/images/img_rectangle_22957.png'}
                                                 alt={course.title}
-                                                className="w-full md:w-52 h-36 object-cover"
+                                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                                             />
-                                            <div className="absolute top-2 left-2">
-                                                <span className="px-2.5 py-1 bg-white/90 backdrop-blur-sm text-[#8f3cff] text-xs font-semibold rounded-full shadow-sm">
+                                            <div className="absolute top-3 right-3">
+                                                <span className="px-3 py-1 bg-white/90 backdrop-blur-md text-[#8f3cff] text-xs font-bold rounded-full shadow-sm">
                                                     {course.category || 'Umum'}
                                                 </span>
                                             </div>
                                         </div>
 
-                                        {/* Course Info */}
-                                        <div className="flex-1 flex flex-col justify-between">
-                                            <div>
-                                                <h3 className="text-lg md:text-xl font-bold text-[#222325] mb-1.5">{course.title}</h3>
-                                                <p className="text-sm text-[#666] flex items-center gap-2">
-                                                    {course.instructor || 'Instruktur'} • {course.company || 'Company'}
-                                                </p>
-                                            </div>
+                                        {/* Content */}
+                                        <div className="p-5 flex-1 flex flex-col">
+                                            <h3 className="text-lg font-bold text-[#222325] leading-tight mb-2 line-clamp-2 md:h-14">{course.title}</h3>
+                                            <p className="text-sm text-[#666] mb-4 line-clamp-1">
+                                                {course.instructor || 'Instruktur'} • {course.company || 'Company'}
+                                            </p>
 
-                                            {/* Progress Bar */}
-                                            <div className="mt-4">
-                                                <div className="flex justify-between text-sm mb-2">
-                                                    <span className="text-[#666] font-medium">Progress Belajar</span>
-                                                    <span className="font-bold text-[#8f3cff]">{course.progress || 0}%</span>
+                                            <div className="mt-auto space-y-4">
+                                                {/* Progress */}
+                                                <div>
+                                                    <div className="flex justify-between text-xs mb-1.5">
+                                                        <span className="text-[#666] font-medium">Progress</span>
+                                                        <span className="font-bold text-[#8f3cff]">{course.progress || 0}%</span>
+                                                    </div>
+                                                    <div className="w-full bg-[#f0f0f0] rounded-full h-2">
+                                                        <div
+                                                            className="bg-gradient-to-r from-[#8f3cff] to-[#b366ff] h-2 rounded-full"
+                                                            style={{ width: `${course.progress || 0}%` }}
+                                                        />
+                                                    </div>
                                                 </div>
-                                                <div className="w-full bg-[#f0f0f0] rounded-full h-2.5 overflow-hidden">
-                                                    <div
-                                                        className="bg-gradient-to-r from-[#8f3cff] to-[#b366ff] h-2.5 rounded-full transition-all duration-500"
-                                                        style={{ width: `${course.progress || 0}%` }}
-                                                    />
+
+                                                {/* Buttons */}
+                                                <div className="flex gap-2 pt-2 border-t border-gray-100">
+                                                    <button
+                                                        onClick={() => {
+                                                            setEditingCourse(course);
+                                                            setShowCourseForm(true);
+                                                        }}
+                                                        className="flex-1 py-2 bg-[#ffbd3a]/10 text-[#ffbd3a] text-sm font-bold rounded-lg hover:bg-[#ffbd3a] hover:text-white transition-colors"
+                                                    >
+                                                        Edit
+                                                    </button>
+                                                    <button
+                                                        onClick={() => setDeletingCourse(course)}
+                                                        className="flex-1 py-2 bg-red-50 text-red-500 text-sm font-bold rounded-lg hover:bg-red-500 hover:text-white transition-colors"
+                                                    >
+                                                        Hapus
+                                                    </button>
                                                 </div>
                                             </div>
-
-                                            {course.notes && (
-                                                <p className="text-sm text-[#666] mt-3 italic bg-[#f9f9f9] px-3 py-2 rounded-lg">
-                                                    "{course.notes}"
-                                                </p>
-                                            )}
-                                        </div>
-
-                                        {/* Actions */}
-                                        <div className="flex md:flex-col gap-2.5 justify-end md:justify-center">
-                                            <button
-                                                onClick={() => {
-                                                    setEditingCourse(course);
-                                                    setShowCourseForm(true);
-                                                }}
-                                                className="px-5 py-2.5 bg-gradient-to-r from-[#ffbd3a] to-[#f5a623] text-white text-sm font-semibold rounded-[8px] hover:shadow-md hover:scale-[1.02] transition-all flex items-center justify-center gap-1.5"
-                                            >
-                                                Edit
-                                            </button>
-                                            <button
-                                                onClick={() => setDeletingCourse(course)}
-                                                className="px-5 py-2.5 bg-gradient-to-r from-red-500 to-red-600 text-white text-sm font-semibold rounded-[8px] hover:shadow-md hover:scale-[1.02] transition-all flex items-center justify-center gap-1.5"
-                                            >
-                                                Hapus
-                                            </button>
                                         </div>
                                     </div>
                                 ))}
